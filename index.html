@@ -1,0 +1,612 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2128;--border:rgba(255,255,255,0.08);
+  --text:#e6edf3;--muted:#7d8590;
+  --green:#3fb950;--yellow:#d29922;--red:#f85149;--blue:#58a6ff;--purple:#bc8cff;--orange:#f0883e;--teal:#39c5bb;
+}
+.dash{background:var(--bg);color:var(--text);min-height:100vh;padding:14px;font-size:12px;font-family:'Segoe UI',system-ui,sans-serif}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:0.5px solid var(--border);border-radius:10px;margin-bottom:12px}
+.topbar h1{font-size:14px;font-weight:600;letter-spacing:.3px}
+.live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green);background:rgba(63,185,80,.1);padding:4px 10px;border-radius:20px;border:.5px solid rgba(63,185,80,.3)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.info-strip{background:rgba(88,166,255,.08);border:.5px solid rgba(88,166,255,.2);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--blue);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+select{background:var(--surface);border:.5px solid var(--border);color:var(--text);border-radius:6px;padding:5px 9px;font-size:11px;cursor:pointer}
+select:hover{border-color:rgba(255,255,255,.2)}
+.btn-r{background:rgba(88,166,255,.1);border:.5px solid rgba(88,166,255,.3);color:var(--blue);border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer}
+.tabs{display:flex;gap:3px;margin-bottom:10px;border-bottom:.5px solid var(--border)}
+.tab{padding:6px 12px;font-size:11px;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;border:.5px solid transparent;border-bottom:none}
+.tab.active{color:var(--text);background:var(--surface);border-color:var(--border);border-bottom:2px solid var(--blue)}
+.tab:hover:not(.active){color:var(--text);background:var(--surface2)}
+.sec{display:none}.sec.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:var(--surface);border:.5px solid var(--border);border-radius:10px;padding:12px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.blue::before{background:var(--blue)}.kpi.green::before{background:var(--green)}
+.kpi.yellow::before{background:var(--yellow)}.kpi.red::before{background:var(--red)}
+.kpi.purple::before{background:var(--purple)}.kpi.orange::before{background:var(--orange)}
+.kpi.teal::before{background:var(--teal)}
+.kl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.kv{font-size:24px;font-weight:700;line-height:1}
+.ks{font-size:10px;color:var(--muted);margin-top:3px}
+.kb{display:inline-block;padding:2px 6px;border-radius:8px;font-size:10px;font-weight:600;margin-top:4px}
+.bg{background:rgba(63,185,80,.15);color:var(--green)}
+.by{background:rgba(210,153,34,.15);color:var(--yellow)}
+.br{background:rgba(248,81,73,.15);color:var(--red)}
+.bb{background:rgba(88,166,255,.15);color:var(--blue)}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:10px;padding:12px}
+.ct{font-size:11px;font-weight:600;color:var(--text);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.ct small{font-size:10px;color:var(--muted);font-weight:400}
+.cw{position:relative;width:100%}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:6px 8px;color:var(--muted);font-weight:500;font-size:10px;border-bottom:.5px solid var(--border);text-transform:uppercase;letter-spacing:.3px}
+td{padding:6px 8px;border-bottom:.5px solid var(--border);color:var(--text)}
+tr:hover td{background:rgba(255,255,255,.02)}
+tr:last-child td{border-bottom:none}
+.pb{background:rgba(255,255,255,.07);border-radius:2px;height:4px;width:70px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:5px}
+.pf{height:100%;border-radius:2px}
+.ab{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.al{font-size:10px;color:var(--muted);width:100px;flex-shrink:0}
+.aw{flex:1;background:rgba(255,255,255,.05);border-radius:2px;height:16px;overflow:hidden}
+.af{height:100%;border-radius:2px;display:flex;align-items:center;padding-left:6px;font-size:9px;font-weight:600;color:#fff;min-width:28px}
+.ap{width:38px;text-align:right;font-size:10px}
+.rr{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:.5px solid var(--border)}
+.rr:last-child{border-bottom:none}
+.rn{width:20px;height:20px;border-radius:50%;background:var(--surface2);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rm{flex:1;margin:0 8px;font-size:11px}
+.rv{font-size:11px;font-weight:600}
+.err{background:rgba(248,81,73,.1);border:.5px solid rgba(248,81,73,.3);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--red);margin-bottom:10px;display:none}
+.ll{display:flex;flex-wrap:wrap;gap:10px;font-size:10px;color:var(--muted);margin-bottom:8px}
+.li{display:flex;align-items:center;gap:4px}
+.ls{width:8px;height:8px;border-radius:2px}
+@media(max-width:600px){.g2,.g3,.g22{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="dash" id="app">
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="width:26px;height:26px;background:linear-gradient(135deg,#1d6fa5,#58a6ff);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px">🚛</div>
+    <div>
+      <h1>DASHBOARD MONITORING REALISASI KEDATANGAN</h1>
+      <div style="font-size:10px;color:var(--muted);margin-top:1px" id="sheet-info">Menghubungkan ke Google Spreadsheet...</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="live"><div class="dot"></div>LIVE</div>
+    <div style="font-size:10px;color:var(--muted)" id="last-upd">—</div>
+  </div>
+</div>
+
+<div class="info-strip" id="conn-info">
+  ℹ️ Pastikan spreadsheet <strong>publik (Anyone with link → Viewer)</strong> agar data terbaca. Tab sheet: <strong>Aging Armada</strong>. Refresh otomatis setiap 60 detik.
+</div>
+
+<div id="err-banner" class="err"></div>
+
+<div class="filters">
+  <select id="f-site"><option value="">🏭 Semua Site</option></select>
+  <select id="f-vendor"><option value="">🚚 Semua Vendor</option></select>
+  <select id="f-tgl"><option value="">📅 Semua Tanggal</option></select>
+  <select id="f-armada"><option value="">🚛 Semua Armada</option></select>
+  <select id="f-ota"><option value="">⏱ OTA Status</option><option value="HIT">HIT (Ontime)</option><option value="MIS">MIS (Delay)</option></select>
+  <select id="f-status"><option value="">📦 Status Datang</option><option value="SUDAH DATANG">Sudah Datang</option><option value="BELUM DATANG">Belum Datang</option></select>
+  <button class="btn-r" onclick="loadData()">↻ Refresh</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('summary')">📊 Summary</div>
+  <div class="tab" onclick="showTab('sla')">⏱ SLA & OTA</div>
+  <div class="tab" onclick="showTab('aging')">⚠️ Aging Delay</div>
+  <div class="tab" onclick="showTab('loading')">🔄 Proses Muat</div>
+  <div class="tab" onclick="showTab('planner')">📋 Planner</div>
+  <div class="tab" onclick="showTab('achievement')">🏆 Achievement</div>
+</div>
+
+<div id="sec-summary" class="sec active">
+  <div class="kpi-grid" id="kpi-sum"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Fulfillment per Supply Site <small>Stacked Bar</small></div>
+      <div class="cw" style="height:210px"><canvas id="ch-site" role="img" aria-label="Fulfillment per site"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Status Distribusi</div>
+      <div class="cw" style="height:210px"><canvas id="ch-pie" role="img" aria-label="Distribusi status"></canvas></div>
+    </div>
+  </div>
+  <div class="g22">
+    <div class="card">
+      <div class="ct">Per Vendor</div>
+      <table id="tbl-vendor"></table>
+    </div>
+    <div class="card">
+      <div class="ct">Per Type Armada</div>
+      <table id="tbl-armada"></table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Trend Harian Fulfillment</div>
+    <div class="cw" style="height:160px"><canvas id="ch-trend" role="img" aria-label="Trend harian"></canvas></div>
+  </div>
+</div>
+
+<div id="sec-sla" class="sec">
+  <div class="kpi-grid" id="kpi-sla"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">SLA OTA per Site</div>
+      <table id="tbl-sla-site"></table>
+    </div>
+    <div class="card">
+      <div class="ct">OTA Achievement</div>
+      <div style="display:flex;align-items:center;justify-content:center;flex-direction:column;padding:10px">
+        <div class="cw" style="height:170px;width:170px"><canvas id="ch-gauge" role="img" aria-label="Gauge OTA"></canvas></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px">Ontime Arrival Rate</div>
+        <div id="gauge-val" style="font-size:22px;font-weight:700;color:var(--green);margin-top:4px">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="g22">
+    <div class="card">
+      <div class="ct">OTA per Vendor</div>
+      <table id="tbl-sla-vendor"></table>
+    </div>
+    <div class="card">
+      <div class="ct">OTA per Type Armada</div>
+      <table id="tbl-sla-arm"></table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Kategori Checkin per Site <small>Jam Kedatangan</small></div>
+    <div class="cw" style="height:160px"><canvas id="ch-checkin" role="img" aria-label="Checkin per site"></canvas></div>
+  </div>
+</div>
+
+<div id="sec-aging" class="sec">
+  <div class="kpi-grid" id="kpi-aging"></div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Aging Delay OTA — Distribusi</div>
+      <div id="aging-bars" style="padding:6px 0"></div>
+    </div>
+    <div class="card">
+      <div class="ct">Proporsi Aging</div>
+      <div class="cw" style="height:190px"><canvas id="ch-aging-pie" role="img" aria-label="Aging pie"></canvas></div>
+    </div>
+  </div>
+  <div class="g22">
+    <div class="card">
+      <div class="ct">Top Site — Delay Tertinggi</div>
+      <div id="rank-site-d"></div>
+    </div>
+    <div class="card">
+      <div class="ct">Top Vendor — Delay Tertinggi</div>
+      <div id="rank-vnd-d"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Aging per Type Armada</div>
+    <table id="tbl-aging-arm"></table>
+  </div>
+</div>
+
+<div id="sec-loading" class="sec">
+  <div class="kpi-grid" id="kpi-load"></div>
+  <div class="g22">
+    <div class="card">
+      <div class="ct">Kategori Tunggu Muat per Armada</div>
+      <div class="cw" style="height:200px"><canvas id="ch-tunggu" role="img" aria-label="Tunggu muat"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Kategori Loading per Armada</div>
+      <div class="cw" style="height:200px"><canvas id="ch-loading" role="img" aria-label="Loading per armada"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Detail Proses Muat per Armada</div>
+    <table id="tbl-load"></table>
+  </div>
+  <div class="card" style="margin-top:8px">
+    <div class="ct">Status Proses Armada Saat Ini</div>
+    <div class="cw" style="height:160px"><canvas id="ch-proses" role="img" aria-label="Status proses"></canvas></div>
+  </div>
+</div>
+
+<div id="sec-planner" class="sec">
+  <div class="kpi-grid" id="kpi-plan"></div>
+  <div class="g22">
+    <div class="card">
+      <div class="ct">H Create LC — Distribusi</div>
+      <div class="cw" style="height:200px"><canvas id="ch-hday" role="img" aria-label="H Create"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Kategori Jam Create LC</div>
+      <div class="cw" style="height:200px"><canvas id="ch-jam" role="img" aria-label="Jam create"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Heatmap Jam Create per Tanggal</div>
+    <div id="heatmap" style="overflow-x:auto;padding:4px 0"></div>
+  </div>
+</div>
+
+<div id="sec-achievement" class="sec">
+  <div class="kpi-grid" id="kpi-ach"></div>
+  <div class="g3">
+    <div class="card">
+      <div class="ct">🏆 Top Site Performance</div>
+      <div id="rank-top-s"></div>
+    </div>
+    <div class="card">
+      <div class="ct">⚠️ Site Terendah</div>
+      <div id="rank-low-s"></div>
+    </div>
+    <div class="card">
+      <div class="ct">🚚 Vendor Performance</div>
+      <div id="rank-vnd-a"></div>
+    </div>
+  </div>
+  <div class="g22">
+    <div class="card">
+      <div class="ct">Daily Achievement — Fulfillment vs OTA</div>
+      <div class="cw" style="height:170px"><canvas id="ch-ach-daily" role="img" aria-label="Daily achievement"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Fulfillment per Type Armada</div>
+      <div class="cw" style="height:170px"><canvas id="ch-ach-arm" role="img" aria-label="Armada achievement"></canvas></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const SHEET_ID='1qNZlGfxeMOwmtp4nL6KDIyjeo5ne5rOzceGI3D7wGMs';
+const SHEET_NAME='Aging Armada';
+const URL=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&t=`;
+let raw=[],filtered=[],charts={};
+
+function pct(n,d){return d>0?+(n/d*100).toFixed(1):0}
+function badge(p){const c=p>=90?'bg':p>=75?'by':'br';return`<span class="kb ${c}">${p.toFixed(1)}%</span>`}
+function mkBadge(s){const c=s==='HIT'?'bg':s==='MIS'?'br':'bb';return`<span class="kb ${c}">${s}</span>`}
+
+function gby(data,key){
+  const m={};
+  data.forEach(r=>{const k=r[key]||'N/A';if(!m[k])m[k]=[];m[k].push(r)});
+  return m;
+}
+
+function showTab(name){
+  const tabs=['summary','sla','aging','loading','planner','achievement'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===name));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  renderTab(name);
+}
+
+function curTab(){
+  const tabs=['summary','sla','aging','loading','planner','achievement'];
+  const i=[...document.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('active'));
+  return tabs[i]||'summary';
+}
+
+async function loadData(){
+  document.getElementById('err-banner').style.display='none';
+  try{
+    const r=await fetch(URL+Date.now());
+    const txt=await r.text();
+    const json=JSON.parse(txt.replace(/^.*?(\{.*\}).*?$/s,'$1'));
+    const cols=json.table.cols.map(c=>c.label);
+    raw=json.table.rows.map(row=>{
+      const obj={};
+      cols.forEach((c,i)=>{obj[c]=row.c[i]?(row.c[i].f||row.c[i].v||''):'';});
+      return obj;
+    }).filter(r=>Object.values(r).some(v=>v!==''));
+    document.getElementById('sheet-info').textContent=`${raw.length} baris · Sheet: Aging Armada · HCI/AHI/IND`;
+    document.getElementById('last-upd').textContent='↻ '+new Date().toLocaleTimeString('id-ID');
+    populateFilters();
+    applyFilters();
+    renderTab(curTab());
+  }catch(e){
+    document.getElementById('err-banner').style.display='block';
+    document.getElementById('err-banner').textContent='⚠ Gagal load data. Pastikan spreadsheet publik & nama sheet tepat: "Aging Armada". Error: '+e.message;
+    useSampleData();
+  }
+}
+
+function useSampleData(){
+  const sites=['CIKANDE','HCI CIKUPA','HCI JABABEKA','AHI JABABEKA','IND JABABEKA','HCI SIDOARJO','AHI SIDOARJO'];
+  const vendors=['BBR','LOGISLY','DMM','BS','OKE','SPA','TPIL','AMJ','JME','CLC'];
+  const armadas=['CONT-40','CONT-20','WINGBOX','CDD LONG CHASSIS','FUSO','CDD BAK','TRAILER'];
+  const aging=['Ontime','1-3 Jam','3-6 Jam','6-12 Jam','Lebih dari 24 Jam'];
+  const hdays=['H-0','H-1','H-2','H-3','H-4','H-5','LEBIH DARI H-5'];
+  const statProses=['On Delivery','Loading','Waiting To Load','Wait Arrivad','Finish Load'];
+  const tunggu=['1-4 Jam','5-8 Jam','9-12 Jam','Lebih dari 24 Jam'];
+  const checkin=['06:00 - 09:00','09:00 - 12:00','12:00 - 15:00','15:00 - 18:00','18:00 - 21:00','21:00 - 00:00'];
+  raw=[];
+  const now=new Date();
+  for(let d=0;d<8;d++){
+    const dt=new Date(now);dt.setDate(dt.getDate()-d);
+    const dStr=dt.toLocaleDateString('id-ID');
+    const cnt=20+Math.floor(Math.random()*30);
+    for(let i=0;i<cnt;i++){
+      const site=sites[Math.floor(Math.random()*sites.length)];
+      const vendor=vendors[Math.floor(Math.random()*vendors.length)];
+      const arm=armadas[Math.floor(Math.random()*armadas.length)];
+      const isHit=Math.random()<0.7;
+      const belumDatang=Math.random()<0.15;
+      raw.push({
+        'SUPPLY SITE':site,'VENDOR':vendor,'TYPE ARMADA':arm,
+        'STATUS KEDATANGAN':belumDatang?'BELUM DATANG':'SUDAH DATANG',
+        'OTA':belumDatang?'':isHit?'HIT':'MIS',
+        'OTF':isHit?'HIT':'MIS',
+        'KATEGORI AGING DELAY OTA':isHit?'':aging[Math.floor(Math.random()*(aging.length-1))+1],
+        'KATEGORI CHECKIN':checkin[Math.floor(Math.random()*checkin.length)],
+        'KATEGORI TUNGGU MUAT':tunggu[Math.floor(Math.random()*tunggu.length)],
+        'KATEGORI LOADING':tunggu[Math.floor(Math.random()*tunggu.length)],
+        'H CREATE LC':hdays[Math.floor(Math.random()*hdays.length)],
+        'KATEGORI CREAT':Math.random()<0.55?'DIBAWAH JAM 12':'DIATAS JAM 12',
+        'STATUS PROSES':statProses[Math.floor(Math.random()*statProses.length)],
+        'Tanggal':dStr,'Bulan':'05','TAHUN':'26',
+        'TUNGGU MUAT':''+(Math.floor(Math.random()*600)),
+        'PROSES MUAT':''+(Math.floor(Math.random()*480)),
+      });
+    }
+  }
+  document.getElementById('sheet-info').textContent=`${raw.length} baris · [DEMO] Hubungkan spreadsheet Anda`;
+  populateFilters();applyFilters();renderTab(curTab());
+}
+
+function populateFilters(){
+  const u=(key)=>[...new Set(raw.map(r=>r[key]).filter(Boolean))].sort();
+  const pop=(id,key,lbl)=>{
+    const sel=document.getElementById(id);const cur=sel.value;
+    sel.innerHTML=`<option value="">${lbl}</option>`;
+    u(key).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o);});
+    sel.value=cur;
+    sel.onchange=applyFilters;
+  };
+  pop('f-site','SUPPLY SITE','🏭 Semua Site');
+  pop('f-vendor','VENDOR','🚚 Semua Vendor');
+  pop('f-tgl','Tanggal','📅 Semua Tanggal');
+  pop('f-armada','TYPE ARMADA','🚛 Semua Armada');
+}
+
+function applyFilters(){
+  const g=id=>document.getElementById(id).value;
+  filtered=raw.filter(r=>
+    (!g('f-site')||r['SUPPLY SITE']===g('f-site'))&&
+    (!g('f-vendor')||r['VENDOR']===g('f-vendor'))&&
+    (!g('f-tgl')||r['Tanggal']===g('f-tgl'))&&
+    (!g('f-armada')||r['TYPE ARMADA']===g('f-armada'))&&
+    (!g('f-ota')||r['OTA']===g('f-ota'))&&
+    (!g('f-status')||r['STATUS KEDATANGAN']===g('f-status'))
+  );
+  renderTab(curTab());
+}
+
+function mkChart(id,cfg){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  if(charts[id])charts[id].destroy();
+  try{charts[id]=new Chart(ctx,cfg)}catch(e){}
+}
+
+const colors={'HIT':'#3fb950','MIS':'#f85149','SUDAH DATANG':'#3fb950','BELUM DATANG':'#f85149'};
+const agingColors={'Ontime':'#3fb950','1-3 Jam':'#58a6ff','3-6 Jam':'#d29922','6-12 Jam':'#f0883e','Lebih dari 24 Jam':'#f85149'};
+const defClrs=['#58a6ff','#3fb950','#d29922','#f0883e','#bc8cff','#39c5bb','#f85149','#e55400'];
+
+function gridOpts(color='rgba(255,255,255,0.05)'){
+  return{color,lineWidth:.5};
+}
+function tickOpts(){return{color:'#7d8590',font:{size:10}}}
+
+function renderTab(tab){
+  if(tab==='summary')renderSummary();
+  else if(tab==='sla')renderSLA();
+  else if(tab==='aging')renderAging();
+  else if(tab==='loading')renderLoading();
+  else if(tab==='planner')renderPlanner();
+  else if(tab==='achievement')renderAchievement();
+}
+
+function renderSummary(){
+  const total=filtered.length;
+  const sudah=filtered.filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length;
+  const belum=total-sudah;
+  const p=pct(sudah,total);
+  const hitOTF=filtered.filter(r=>r['OTF']==='HIT').length;
+  document.getElementById('kpi-sum').innerHTML=`
+    <div class="kpi blue"><div class="kl">Total Order</div><div class="kv">${total}</div><div class="ks">Semua unit</div></div>
+    <div class="kpi green"><div class="kl">Sudah Datang</div><div class="kv">${sudah}</div>${badge(p)}</div>
+    <div class="kpi red"><div class="kl">Belum Datang</div><div class="kv">${belum}</div><div class="ks">${pct(belum,total)}% pending</div></div>
+    <div class="kpi purple"><div class="kl">% Fulfillment</div><div class="kv">${p}%</div>${badge(p)}</div>
+    <div class="kpi teal"><div class="kl">OTF Hit</div><div class="kv">${hitOTF}</div>${badge(pct(hitOTF,total))}</div>
+  `;
+  const sg=gby(filtered,'SUPPLY SITE');
+  const sites=Object.keys(sg).sort();
+  const sudahArr=sites.map(s=>sg[s].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length);
+  const belumArr=sites.map(s=>sg[s].filter(r=>r['STATUS KEDATANGAN']!=='SUDAH DATANG').length);
+  mkChart('ch-site',{type:'bar',data:{labels:sites,datasets:[
+    {label:'Sudah',data:sudahArr,backgroundColor:'#3fb950',stack:'s'},
+    {label:'Belum',data:belumArr,backgroundColor:'#f85149',stack:'s'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{ticks:tickOpts(),grid:gridOpts()}}}});
+  mkChart('ch-pie',{type:'doughnut',data:{labels:['Sudah Datang','Belum Datang'],datasets:[{data:[sudah,belum],backgroundColor:['#3fb950','#f85149'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+  const vg=gby(filtered,'VENDOR');
+  document.getElementById('tbl-vendor').innerHTML=`<thead><tr><th>Vendor</th><th>Total</th><th>Datang</th><th>%</th></tr></thead><tbody>`+
+    Object.keys(vg).slice(0,10).map(v=>{const t=vg[v].length,s=vg[v].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length,pp=pct(s,t);
+    return`<tr><td>${v}</td><td>${t}</td><td>${s}</td><td><span class="pb"><span class="pf" style="width:${pp}%;background:${pp>=90?'#3fb950':pp>=75?'#d29922':'#f85149'}"></span></span>${pp}%</td></tr>`}).join('')+`</tbody>`;
+  const ag=gby(filtered,'TYPE ARMADA');
+  document.getElementById('tbl-armada').innerHTML=`<thead><tr><th>Armada</th><th>Total</th><th>Datang</th><th>%</th></tr></thead><tbody>`+
+    Object.keys(ag).slice(0,8).map(a=>{const t=ag[a].length,s=ag[a].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length,pp=pct(s,t);
+    return`<tr><td>${a}</td><td>${t}</td><td>${s}</td><td>${badge(pp)}</td></tr>`}).join('')+`</tbody>`;
+  const dg=gby(filtered,'Tanggal');
+  const dates=Object.keys(dg).sort().slice(-10);
+  const fArr=dates.map(d=>{const t=dg[d].length,s=dg[d].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length;return pct(s,t)});
+  mkChart('ch-trend',{type:'line',data:{labels:dates,datasets:[{label:'Fulfillment%',data:fArr,borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,.1)',tension:.4,fill:true,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{min:0,max:100,ticks:{...tickOpts(),callback:v=>v+'%'},grid:gridOpts()}}}});
+}
+
+function renderSLA(){
+  const total=filtered.length;
+  const hit=filtered.filter(r=>r['OTA']==='HIT').length;
+  const mis=filtered.filter(r=>r['OTA']==='MIS').length;
+  const p=pct(hit,total);
+  document.getElementById('gauge-val').textContent=p+'%';
+  document.getElementById('gauge-val').style.color=p>=90?'#3fb950':p>=75?'#d29922':'#f85149';
+  document.getElementById('kpi-sla').innerHTML=`
+    <div class="kpi blue"><div class="kl">Total Armada</div><div class="kv">${total}</div></div>
+    <div class="kpi green"><div class="kl">HIT (Ontime)</div><div class="kv">${hit}</div>${badge(p)}</div>
+    <div class="kpi red"><div class="kl">MIS (Delay)</div><div class="kv">${mis}</div><div class="ks">${pct(mis,total)}%</div></div>
+    <div class="kpi purple"><div class="kl">OTA Achievement</div><div class="kv">${p}%</div>${badge(p)}</div>
+  `;
+  mkChart('ch-gauge',{type:'doughnut',data:{labels:['Ontime','Delay'],datasets:[{data:[p,100-p],backgroundColor:[p>=90?'#3fb950':p>=75?'#d29922':'#f85149','rgba(255,255,255,.06)'],borderWidth:0,circumference:270,rotation:135}]},options:{responsive:true,maintainAspectRatio:false,cutout:'75%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+  const sg=gby(filtered,'SUPPLY SITE');
+  document.getElementById('tbl-sla-site').innerHTML=`<thead><tr><th>Site</th><th>Total</th><th>HIT</th><th>MIS</th><th>OTA%</th></tr></thead><tbody>`+
+    Object.keys(sg).map(s=>{const t=sg[s].length,h=sg[s].filter(r=>r['OTA']==='HIT').length,m=sg[s].filter(r=>r['OTA']==='MIS').length,pp=pct(h,t);
+    return`<tr><td>${s}</td><td>${t}</td><td style="color:#3fb950">${h}</td><td style="color:#f85149">${m}</td><td>${badge(pp)}</td></tr>`}).join('')+`</tbody>`;
+  const vg=gby(filtered,'VENDOR');
+  document.getElementById('tbl-sla-vendor').innerHTML=`<thead><tr><th>Vendor</th><th>Total</th><th>OTA%</th><th>Status</th></tr></thead><tbody>`+
+    Object.keys(vg).slice(0,10).map(v=>{const t=vg[v].length,h=vg[v].filter(r=>r['OTA']==='HIT').length,pp=pct(h,t);
+    return`<tr><td>${v}</td><td>${t}</td><td>${badge(pp)}</td><td>${pp>=90?'<span class="kb bg">GOOD</span>':pp>=75?'<span class="kb by">WARN</span>':'<span class="kb br">CRITICAL</span>'}</td></tr>`}).join('')+`</tbody>`;
+  const armg=gby(filtered,'TYPE ARMADA');
+  document.getElementById('tbl-sla-arm').innerHTML=`<thead><tr><th>Armada</th><th>Total</th><th>HIT</th><th>OTA%</th></tr></thead><tbody>`+
+    Object.keys(armg).map(a=>{const t=armg[a].length,h=armg[a].filter(r=>r['OTA']==='HIT').length,pp=pct(h,t);
+    return`<tr><td>${a}</td><td>${t}</td><td>${h}</td><td>${badge(pp)}</td></tr>`}).join('')+`</tbody>`;
+  const ckg=gby(filtered,'KATEGORI CHECKIN');
+  const ckKeys=Object.keys(ckg).sort();
+  mkChart('ch-checkin',{type:'bar',data:{labels:ckKeys,datasets:[{label:'Jumlah',data:ckKeys.map(k=>ckg[k].length),backgroundColor:defClrs,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{ticks:tickOpts(),grid:gridOpts()}}}});
+}
+
+function renderAging(){
+  const delay=filtered.filter(r=>r['OTA']==='MIS');
+  const total=filtered.length;
+  const agOrder=['1-3 Jam','3-6 Jam','6-12 Jam','Lebih dari 24 Jam'];
+  const cats={};
+  filtered.forEach(r=>{const k=r['KATEGORI AGING DELAY OTA'];if(k&&k!=='')cats[k]=(cats[k]||0)+1});
+  const ontime=filtered.filter(r=>r['OTA']==='HIT').length;
+  document.getElementById('kpi-aging').innerHTML=`
+    <div class="kpi green"><div class="kl">Ontime (HIT)</div><div class="kv">${ontime}</div>${badge(pct(ontime,total))}</div>
+    <div class="kpi red"><div class="kl">Total Delay</div><div class="kv">${delay.length}</div><div class="ks">${pct(delay.length,total)}%</div></div>
+    <div class="kpi orange"><div class="kl">Delay >6 Jam</div><div class="kv">${(cats['6-12 Jam']||0)+(cats['Lebih dari 24 Jam']||0)}</div></div>
+    <div class="kpi yellow"><div class="kl">Avg Delay (kategori)</div><div class="kv">${delay.length>0?(agOrder.find(a=>(cats[a]||0)>0)||'—'):'—'}</div></div>
+  `;
+  const acols={'1-3 Jam':'#58a6ff','3-6 Jam':'#d29922','6-12 Jam':'#f0883e','Lebih dari 24 Jam':'#f85149'};
+  const allCats=[...agOrder].filter(k=>cats[k]);
+  const html=allCats.map(k=>{const c=cats[k]||0,pp=pct(c,delay.length);
+    return`<div class="ab"><div class="al">${k}</div><div class="aw"><div class="af" style="width:${Math.max(pp,3)}%;background:${acols[k]||'#58a6ff'}">${c}</div></div><div class="ap">${pp}%</div></div>`}).join('');
+  document.getElementById('aging-bars').innerHTML=html||'<div style="color:var(--muted);padding:10px">Tidak ada data delay</div>';
+  const pieData=allCats.map(k=>cats[k]||0);
+  mkChart('ch-aging-pie',{type:'doughnut',data:{labels:allCats,datasets:[{data:pieData,backgroundColor:allCats.map(k=>acols[k]||'#58a6ff'),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{display:false}}}});
+  const sg=gby(delay,'SUPPLY SITE');
+  const srank=Object.keys(sg).map(s=>({n:s,c:sg[s].length})).sort((a,b)=>b.c-a.c);
+  document.getElementById('rank-site-d').innerHTML=srank.slice(0,5).map((s,i)=>`<div class="rr"><div class="rn">${i+1}</div><div class="rm">${s.n}</div><div class="rv" style="color:#f85149">${s.c} delay</div></div>`).join('');
+  const vg=gby(delay,'VENDOR');
+  const vrank=Object.keys(vg).map(v=>({n:v,c:vg[v].length})).sort((a,b)=>b.c-a.c);
+  document.getElementById('rank-vnd-d').innerHTML=vrank.slice(0,5).map((v,i)=>`<div class="rr"><div class="rn">${i+1}</div><div class="rm">${v.n}</div><div class="rv" style="color:#f85149">${v.c} delay</div></div>`).join('');
+  const armg=gby(filtered,'TYPE ARMADA');
+  document.getElementById('tbl-aging-arm').innerHTML=`<thead><tr><th>Armada</th><th>Total</th><th>Ontime</th><th>1-3J</th><th>3-6J</th><th>>6J</th><th>OTA%</th></tr></thead><tbody>`+
+    Object.keys(armg).map(a=>{const rows=armg[a];const t=rows.length,h=rows.filter(r=>r['OTA']==='HIT').length;
+    const c1=rows.filter(r=>r['KATEGORI AGING DELAY OTA']==='1-3 Jam').length;
+    const c2=rows.filter(r=>r['KATEGORI AGING DELAY OTA']==='3-6 Jam').length;
+    const c3=rows.filter(r=>['6-12 Jam','Lebih dari 24 Jam'].includes(r['KATEGORI AGING DELAY OTA'])).length;
+    return`<tr><td>${a}</td><td>${t}</td><td style="color:#3fb950">${h}</td><td>${c1}</td><td>${c2}</td><td style="color:#f85149">${c3}</td><td>${badge(pct(h,t))}</td></tr>`}).join('')+`</tbody>`;
+}
+
+function renderLoading(){
+  const hasTunggu=filtered.filter(r=>r['KATEGORI TUNGGU MUAT']&&r['KATEGORI TUNGGU MUAT']!='');
+  const hasLoading=filtered.filter(r=>r['KATEGORI LOADING']&&r['KATEGORI LOADING']!='');
+  document.getElementById('kpi-load').innerHTML=`
+    <div class="kpi yellow"><div class="kl">Armada Berdata Muat</div><div class="kv">${hasTunggu.length}</div></div>
+    <div class="kpi blue"><div class="kl">Fast (<1-4Jam)</div><div class="kv">${hasTunggu.filter(r=>r['KATEGORI TUNGGU MUAT']==='1-4 Jam').length}</div></div>
+    <div class="kpi orange"><div class="kl">Slow (>5 Jam)</div><div class="kv">${hasTunggu.filter(r=>!['1-4 Jam'].includes(r['KATEGORI TUNGGU MUAT'])).length}</div></div>
+    <div class="kpi purple"><div class="kl">Proses Loading</div><div class="kv">${filtered.filter(r=>r['STATUS PROSES']==='Loading').length}</div></div>
+  `;
+  const armg=gby(hasTunggu,'TYPE ARMADA');
+  const arms=Object.keys(armg);
+  const cats=['1-4 Jam','5-8 Jam','9-12 Jam','Lebih dari 24 Jam'];
+  const tcl=['#3fb950','#d29922','#f0883e','#f85149'];
+  mkChart('ch-tunggu',{type:'bar',data:{labels:arms,datasets:cats.map((c,i)=>({label:c,data:arms.map(a=>armg[a].filter(r=>r['KATEGORI TUNGGU MUAT']===c).length),backgroundColor:tcl[i],stack:'s'}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{ticks:tickOpts(),grid:gridOpts()}}}});
+  const armg2=gby(hasLoading,'TYPE ARMADA');
+  const arms2=Object.keys(armg2);
+  mkChart('ch-loading',{type:'bar',data:{labels:arms2,datasets:cats.map((c,i)=>({label:c,data:arms2.map(a=>armg2[a].filter(r=>r['KATEGORI LOADING']===c).length),backgroundColor:tcl[i],stack:'s'}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{ticks:tickOpts(),grid:gridOpts()}}}});
+  document.getElementById('tbl-load').innerHTML=`<thead><tr><th>Armada</th><th>Total</th><th>Fast Tunggu</th><th>Slow Tunggu</th><th>Fast Load</th><th>Slow Load</th></tr></thead><tbody>`+
+    arms.map(a=>{const rows=armg[a];const t=rows.length,ft=rows.filter(r=>r['KATEGORI TUNGGU MUAT']==='1-4 Jam').length,st=t-ft;
+    const lr=armg2[a]||[];const fl=lr.filter(r=>r['KATEGORI LOADING']==='1-4 Jam').length,sl=lr.length-fl;
+    return`<tr><td>${a}</td><td>${t}</td><td style="color:#3fb950">${ft}</td><td style="color:#f85149">${st}</td><td style="color:#3fb950">${fl}</td><td style="color:#f85149">${sl}</td></tr>`}).join('')+`</tbody>`;
+  const pg=gby(filtered,'STATUS PROSES');
+  const pkeys=Object.keys(pg);
+  mkChart('ch-proses',{type:'bar',data:{labels:pkeys,datasets:[{label:'Armada',data:pkeys.map(k=>pg[k].length),backgroundColor:defClrs,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},indexAxis:'y',scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{ticks:{...tickOpts(),font:{size:9}}}}}});
+}
+
+function renderPlanner(){
+  const bawah=filtered.filter(r=>r['KATEGORI CREAT']==='DIBAWAH JAM 12').length;
+  const atas=filtered.filter(r=>r['KATEGORI CREAT']==='DIATAS JAM 12').length;
+  const total=filtered.length;
+  document.getElementById('kpi-plan').innerHTML=`
+    <div class="kpi blue"><div class="kl">Total Order</div><div class="kv">${total}</div></div>
+    <div class="kpi green"><div class="kl">Create < Jam 12</div><div class="kv">${bawah}</div>${badge(pct(bawah,total))}</div>
+    <div class="kpi yellow"><div class="kl">Create > Jam 12</div><div class="kv">${atas}</div><div class="ks">Potensi delay</div></div>
+    <div class="kpi purple"><div class="kl">H-1 (1 hari sebelum)</div><div class="kv">${filtered.filter(r=>r['H CREATE LC']==='H-1').length}</div></div>
+  `;
+  const hg=gby(filtered,'H CREATE LC');
+  const hkeys=['H-0','H-1','H-2','H-3','H-4','H-5','LEBIH DARI H-5'].filter(k=>hg[k]);
+  mkChart('ch-hday',{type:'bar',data:{labels:hkeys,datasets:[{label:'Order',data:hkeys.map(k=>hg[k].length),backgroundColor:defClrs,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{ticks:tickOpts(),grid:gridOpts()}}}});
+  mkChart('ch-jam',{type:'doughnut',data:{labels:['< Jam 12','> Jam 12'],datasets:[{data:[bawah,atas],backgroundColor:['#3fb950','#d29922'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{display:false}}}});
+  const dg=gby(filtered,'Tanggal');
+  const dates=Object.keys(dg).sort().slice(-7);
+  let hm=`<div style="display:grid;grid-template-columns:90px repeat(${dates.length},1fr);gap:2px;font-size:10px">`;
+  hm+=`<div style="color:var(--muted)">H-Day</div>`;
+  dates.forEach(d=>{hm+=`<div style="color:var(--muted);text-align:center">${d.split('/').slice(0,2).join('/')}</div>`});
+  ['H-0','H-1','H-2','H-3','H-4','H-5','LEBIH DARI H-5'].forEach(h=>{
+    hm+=`<div style="color:var(--muted);padding:2px 0">${h}</div>`;
+    dates.forEach(d=>{
+      const cnt=(dg[d]||[]).filter(r=>r['H CREATE LC']===h).length;
+      const intensity=Math.min(cnt/8,1);
+      const bg=cnt===0?'rgba(255,255,255,.04)':`rgba(88,166,255,${.15+intensity*.7})`;
+      hm+=`<div style="background:${bg};border-radius:2px;padding:4px;text-align:center">${cnt||''}</div>`;
+    });
+  });
+  hm+='</div>';
+  document.getElementById('heatmap').innerHTML=hm;
+}
+
+function renderAchievement(){
+  const total=filtered.length;
+  const sudah=filtered.filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length;
+  const hit=filtered.filter(r=>r['OTA']==='HIT').length;
+  const fp=pct(sudah,total);const op=pct(hit,total);
+  document.getElementById('kpi-ach').innerHTML=`
+    <div class="kpi blue"><div class="kl">Achievement Fulfillment</div><div class="kv">${fp}%</div>${badge(fp)}</div>
+    <div class="kpi green"><div class="kl">Achievement OTA</div><div class="kv">${op}%</div>${badge(op)}</div>
+    <div class="kpi purple"><div class="kl">Total Terpenuhi</div><div class="kv">${sudah}</div><div class="ks">dari ${total}</div></div>
+    <div class="kpi orange"><div class="kl">Gap Fulfillment-OTA</div><div class="kv">${Math.abs(fp-op).toFixed(1)}%</div></div>
+  `;
+  const sg=gby(filtered,'SUPPLY SITE');
+  const sr=Object.keys(sg).map(s=>{const t=sg[s].length,sd=sg[s].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length;return{n:s,p:pct(sd,t),t}}).sort((a,b)=>b.p-a.p);
+  document.getElementById('rank-top-s').innerHTML=sr.slice(0,5).map((s,i)=>`<div class="rr"><div class="rn" style="background:rgba(63,185,80,.2);color:#3fb950">${i+1}</div><div class="rm">${s.n}</div><div class="rv" style="color:#3fb950">${s.p}%</div></div>`).join('');
+  document.getElementById('rank-low-s').innerHTML=[...sr].reverse().slice(0,5).map((s,i)=>`<div class="rr"><div class="rn" style="background:rgba(248,81,73,.2);color:#f85149">${i+1}</div><div class="rm">${s.n}</div><div class="rv" style="color:#f85149">${s.p}%</div></div>`).join('');
+  const vg=gby(filtered,'VENDOR');
+  const vr=Object.keys(vg).map(v=>{const t=vg[v].length,sd=vg[v].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length;return{n:v,p:pct(sd,t)}}).sort((a,b)=>b.p-a.p);
+  document.getElementById('rank-vnd-a').innerHTML=vr.slice(0,5).map((v,i)=>`<div class="rr"><div class="rn">${i+1}</div><div class="rm">${v.n}</div><div class="rv">${badge(v.p)}</div></div>`).join('');
+  const dg=gby(filtered,'Tanggal');
+  const dates=Object.keys(dg).sort().slice(-10);
+  const fA=dates.map(d=>{const t=dg[d].length,s=dg[d].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length;return pct(s,t)});
+  const oA=dates.map(d=>{const t=dg[d].length,h=dg[d].filter(r=>r['OTA']==='HIT').length;return pct(h,t)});
+  mkChart('ch-ach-daily',{type:'line',data:{labels:dates,datasets:[
+    {label:'Fulfillment%',data:fA,borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,.1)',tension:.4,fill:true,pointRadius:3},
+    {label:'OTA%',data:oA,borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,.05)',tension:.4,fill:true,pointRadius:3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:tickOpts(),grid:gridOpts()},y:{min:0,max:100,ticks:{...tickOpts(),callback:v=>v+'%'},grid:gridOpts()}}}});
+  const armg=gby(filtered,'TYPE ARMADA');
+  const arms=Object.keys(armg);
+  const achA=arms.map(a=>{const t=armg[a].length,s=armg[a].filter(r=>r['STATUS KEDATANGAN']==='SUDAH DATANG').length;return pct(s,t)});
+  mkChart('ch-ach-arm',{type:'bar',data:{labels:arms,datasets:[{label:'Achievement%',data:achA,backgroundColor:achA.map(v=>v>=90?'rgba(63,185,80,.7)':v>=75?'rgba(210,153,34,.7)':'rgba(248,81,73,.7)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{...tickOpts(),font:{size:9}},grid:gridOpts()},y:{min:0,max:100,ticks:{...tickOpts(),callback:v=>v+'%'},grid:gridOpts()}}}});
+}
+
+loadData();
+setInterval(loadData,60000);
+</script>
